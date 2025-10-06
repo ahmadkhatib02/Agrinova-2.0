@@ -2,6 +2,7 @@ const dotenv = require("dotenv");
 const { GoogleGenAI } = require("@google/genai");
 const fs = require("fs");
 const path = require("path");
+const streamToBase64 = require("../middlewares/streamToBase64.js");
 
 dotenv.config();
 
@@ -11,18 +12,11 @@ const ai = new GoogleGenAI({
 
 module.exports = async (req, res) => {
   try {
-    const chunks = [];
-    for await (const chunk of req) {
-      chunks.push(chunk);
-    }
-    const buffer = Buffer.concat(chunks);
-    const base64Image = buffer.toString("base64");
-
     const contents = [
       {
         inlineData: {
           mimeType: req.headers["content-type"] || "image/jpeg",
-          data: base64Image,
+          data: req.base64Image,
         },
       },
       { text: "Caption this image in one phrase." },
@@ -31,6 +25,11 @@ module.exports = async (req, res) => {
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents,
+      config: {
+        thinkingConfig: {
+          thinkingBudget: 0,
+        },
+      },
     });
 
     res.json({
