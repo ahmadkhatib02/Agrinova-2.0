@@ -1,7 +1,7 @@
 const dotenv = require("dotenv");
 const { GoogleGenAI } = require("@google/genai");
-const fs = require("fs");
-const path = require("path");
+// const fs = require("fs");
+// const path = require("path");
 const streamToBase64 = require("../middlewares/streamToBase64.js");
 
 dotenv.config();
@@ -19,7 +19,15 @@ module.exports = async (req, res) => {
           data: req.base64Image,
         },
       },
-      { text: "Caption this image in one phrase." },
+      {
+        text: `Tell me in one word if the Plant is healthy or not looking at the leaf provided. 
+        Specify the type of the disease
+        I want the response to be of this example:
+         {healthy/unhealthy}
+        {Plant Name}
+        {type of disease} (if not healthy just put an empty string)
+         `,
+      },
     ];
 
     const response = await ai.models.generateContent({
@@ -32,9 +40,13 @@ module.exports = async (req, res) => {
       },
     });
 
-    res.json({
+    const [plantStatus, plantType, disease] = response.text.split("\n");
+
+    res.status(200).json({
       status: "success",
-      caption: response.text,
+      plantStatus,
+      plantType,
+      disease,
     });
   } catch (err) {
     res.status(500).json({ status: "error", message: err.message });
