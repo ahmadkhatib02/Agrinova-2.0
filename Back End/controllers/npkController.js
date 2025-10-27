@@ -1,7 +1,5 @@
 const dotenv = require("dotenv");
 const { GoogleGenAI } = require("@google/genai");
-// const fs = require("fs");
-// const path = require("path");
 const streamToBase64 = require("../middlewares/streamToBase64.js");
 
 dotenv.config();
@@ -36,6 +34,8 @@ module.exports = async (req, res) => {
       config: {
         thinkingConfig: {
           thinkingBudget: 0,
+          systemInstruction:
+            "You are an expert plant pathologist specializing in visual diagnosis of leaf health. ",
         },
       },
     });
