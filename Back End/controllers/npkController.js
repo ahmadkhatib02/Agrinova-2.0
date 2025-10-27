@@ -1,13 +1,11 @@
 const dotenv = require("dotenv");
 const { GoogleGenAI } = require("@google/genai");
-// const fs = require("fs");
-// const path = require("path");
 const streamToBase64 = require("../middlewares/streamToBase64.js");
 
 dotenv.config();
 
 const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
+  apiKey: process.env.GEMINI_API_KE,
 });
 
 module.exports = async (req, res) => {
@@ -36,6 +34,8 @@ module.exports = async (req, res) => {
       config: {
         thinkingConfig: {
           thinkingBudget: 0,
+          systemInstruction:
+            "You are an expert plant pathologist specializing in visual diagnosis of leaf health. ",
         },
       },
     });
