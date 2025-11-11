@@ -8,7 +8,7 @@ router.route("/")
 
 router.route("/:id")
     .get(plantDataController.getPlantData)
-    .patch(plantDataController.updatePlantData)
+    .put(plantDataController.updatePlantData)
     .delete(plantDataController.deletePlantData);
 
 module.exports = router;
