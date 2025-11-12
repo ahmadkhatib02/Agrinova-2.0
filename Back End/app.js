@@ -5,6 +5,7 @@ const dotenv = require("dotenv");
 const userRouter = require("./routers/userRouter.js");
 const plantRouter = require("./routers/plantRouter.js");
 const plantDataRouter = require("./routers/plantDataRouter.js");
+const mongoose = require("mongoose");
 
 dotenv.config();
 const PORT = 3000;
@@ -12,9 +13,26 @@ const PORT = 3000;
 app.use(express.json());
 
 app.use("/api/v1/npk", npkRouter);
-app.use("api/v1/users", userRouter);
-app.use("api/v1/plants", plantRouter);
-app.use("api/v1/plant-data", plantDataRouter);
+app.use("/api/v1/users", userRouter);
+app.use("/api/v1/plants", plantRouter);
+app.use("/api/v1/plant-data", plantDataRouter);
+
+(async () => {
+  try {
+    await mongoose.connect(process.env.MONGODB_DATABASE, {
+      dbName: "Agrinova",
+    });
+    console.log("✅ MongoDB connected successfully");
+
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
+    });
+  } catch (err) {
+    console.error("❌ MongoDB connection error:", err.message);
+    process.exit(1);
+  }
+})();
 
 app.listen(PORT, () => {
   console.log(`app listening on port ${PORT}`);
