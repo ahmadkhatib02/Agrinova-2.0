@@ -14,8 +14,8 @@ const userSchema = new mongoose.Schema({
   email: {
     type: String,
     required: [true, "Email is required"],
-    unique: true,
-    lowercase: true,
+    unique: [true, "Email already exists"],
+    lowercase: [true, "Email must be in lowercase"],
     validate: [validator.isEmail, "Please provide a valid email address"],
   },
   isDarkMode: {
