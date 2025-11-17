@@ -5,6 +5,7 @@ const dotenv = require("dotenv");
 const userRouter = require("./routers/userRouter.js");
 const plantRouter = require("./routers/plantRouter.js");
 const plantDataRouter = require("./routers/plantDataRouter.js");
+const plantDiseaseDetectionRouter = require("./routers/plantDiseaseDetectionRouter.js");
 const mongoose = require("mongoose");
 
 dotenv.config();
@@ -16,6 +17,7 @@ app.use("/api/v1/npk", npkRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/plants", plantRouter);
 app.use("/api/v1/plant-data", plantDataRouter);
+app.use("/api/v1/plant-disease-detection", plantDiseaseDetectionRouter);
 
 (async () => {
   try {
