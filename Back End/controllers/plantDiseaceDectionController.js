@@ -23,6 +23,8 @@ const detectDisease = async (req, res) => {
 
     fs.unlinkSync(req.file.path);
 
+    //gemini prediction
+
     return res.json({ prediction, advice });
   } catch (err) {
     console.error(err);
