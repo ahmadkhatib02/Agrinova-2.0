@@ -27,7 +27,8 @@ exports.getPlant = async (req, res) => {
       return res.status(400).json({ status: "fail", message: "Invalid id" });
 
     const plant = await Plant.findById(req.params.id);
-    if (!plant) return res.status(404).json({ status: "fail", message: "Not found" });
+    if (!plant)
+      return res.status(404).json({ status: "fail", message: "Not found" });
     res.json({ status: "success", data: plant });
   } catch (err) {
     res.status(500).json({ status: "error", message: err.message });
@@ -41,9 +42,10 @@ exports.updatePlant = async (req, res) => {
 
     const plant = await Plant.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
-      runValidators: true
+      runValidators: true,
     });
-    if (!plant) return res.status(404).json({ status: "fail", message: "Not found" });
+    if (!plant)
+      return res.status(404).json({ status: "fail", message: "Not found" });
     res.json({ status: "success", data: plant });
   } catch (err) {
     res.status(400).json({ status: "fail", message: err.message });
@@ -56,7 +58,8 @@ exports.deletePlant = async (req, res) => {
       return res.status(400).json({ status: "fail", message: "Invalid id" });
 
     const plant = await Plant.findByIdAndDelete(req.params.id);
-    if (!plant) return res.status(404).json({ status: "fail", message: "Not found" });
+    if (!plant)
+      return res.status(404).json({ status: "fail", message: "Not found" });
     res.status(204).send();
   } catch (err) {
     res.status(500).json({ status: "error", message: err.message });
