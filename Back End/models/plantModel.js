@@ -39,6 +39,23 @@ const plantSchema = new mongoose.Schema({
     min: [0, "Potassium level cannot be less than 0 ppm"],
     max: [500, "Potassium level cannot be more than 500 ppm"],
   },
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: [true, "User ID is required"],
+  },
+});
+
+plantSchema.post("save", async function (plant) {
+  console.log("New plant added:", plant);
+  try {
+    const User = require("./userModel");
+    await User.findByIdAndUpdate(plant.userId, {
+      $push: { plants: plant._id },
+    });
+  } catch (err) {
+    console.error("Error updating users with new plant:", err);
+  }
 });
 
 const Plant = mongoose.model("Plant", plantSchema);
