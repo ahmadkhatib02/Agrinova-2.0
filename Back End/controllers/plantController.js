@@ -14,6 +14,7 @@ exports.getPlants = async (req, res) => {
   try {
     const filter = {};
     if (req.query.type) filter.type = req.query.type;
+    if (req.query.userId) filter.userId = req.query.userId;
     const plants = await Plant.find(filter);
     res.json({ status: "success", results: plants.length, data: plants });
   } catch (err) {
