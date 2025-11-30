@@ -58,6 +58,38 @@ plantSchema.post("save", async function (plant) {
   }
 });
 
+plantSchema.post("findOneAndDelete", async function (doc) {
+  if (doc) {
+    console.log("Plant deleted:", doc);
+    try {
+      const User = require("./userModel");
+      await User.findByIdAndUpdate(doc.userId, {
+        $pull: { plants: doc._id },
+      });
+    } catch (err) {
+      console.error("Error removing plant from user:", err);
+    }
+  }
+});
+
+plantSchema.post(
+  "deleteOne",
+  { document: true, query: false },
+  async function (doc) {
+    if (this) {
+      console.log("Plant deleted (deleteOne):", this);
+      try {
+        const User = require("./userModel");
+        await User.findByIdAndUpdate(this.userId, {
+          $pull: { plants: this._id },
+        });
+      } catch (err) {
+        console.error("Error removing plant from user:", err);
+      }
+    }
+  }
+);
+
 const Plant = mongoose.model("Plant", plantSchema);
 
 module.exports = Plant;
