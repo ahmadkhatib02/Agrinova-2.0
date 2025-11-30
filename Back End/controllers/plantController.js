@@ -60,7 +60,10 @@ exports.deletePlant = async (req, res) => {
     const plant = await Plant.findByIdAndDelete(req.params.id);
     if (!plant)
       return res.status(404).json({ status: "fail", message: "Not found" });
-    res.status(204).send();
+    res.status(200).json({
+      status: "success",
+      message: "Plant deleted successfully",
+    });
   } catch (err) {
     res.status(500).json({ status: "error", message: err.message });
   }
