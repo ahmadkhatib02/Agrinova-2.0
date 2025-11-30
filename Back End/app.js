@@ -7,12 +7,14 @@ const plantRouter = require("./routers/plantRouter.js");
 const plantDataRouter = require("./routers/plantDataRouter.js");
 const plantDiseaseDetectionRouter = require("./routers/plantDiseaseDetectionRouter.js");
 const mongoose = require("mongoose");
+const loginRouter = require("./routers/loginRouter.js");
 
 dotenv.config();
 const PORT = 3000;
 
 app.use(express.json());
 
+app.use("/api/v1/login", loginRouter);
 app.use("/api/v1/npk", npkRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/plants", plantRouter);
