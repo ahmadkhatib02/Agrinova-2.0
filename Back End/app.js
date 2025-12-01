@@ -8,11 +8,21 @@ const plantDataRouter = require("./routers/plantDataRouter.js");
 const plantDiseaseDetectionRouter = require("./routers/plantDiseaseDetectionRouter.js");
 const mongoose = require("mongoose");
 const loginRouter = require("./routers/loginRouter.js");
+const cors = require("cors");
+
 
 dotenv.config();
 const PORT = 3000;
 
 app.use(express.json());
+
+app.use(
+  cors({
+    origin: "http://localhost:8080", // CHANGE THIS if your frontend runs on another port
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
 app.use("/api/v1/login", loginRouter);
 app.use("/api/v1/npk", npkRouter);
