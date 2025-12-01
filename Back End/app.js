@@ -10,7 +10,6 @@ const mongoose = require("mongoose");
 const loginRouter = require("./routers/loginRouter.js");
 const cors = require("cors");
 
-
 dotenv.config();
 const PORT = 3000;
 
@@ -18,7 +17,7 @@ app.use(express.json());
 
 app.use(
   cors({
-    origin: "http://localhost:8080", // CHANGE THIS if your frontend runs on another port
+    origin: "http://localhost:8080",
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
