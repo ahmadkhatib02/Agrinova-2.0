@@ -1,0 +1,232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Agrinova Design System - Futuristic agricultural monitoring interface
+All colors MUST be HSL. Green and blue theme with teal accents and glassmorphism.
+*/
+
+@layer base {
+  :root {
+    /* Core backgrounds - light theme */
+    --background: 240 33% 99%;
+    --foreground: 240 38% 15%;
+
+    /* Glass morphism cards */
+    --card: 240 33% 99%;
+    --card-foreground: 240 38% 15%;
+    --glass: 240 33% 99% / 0.1;
+    --glass-border: 240 38% 50% / 0.1;
+
+    /* Popover components */
+    --popover: 240 33% 99%;
+    --popover-foreground: 240 38% 15%;
+
+    /* Green primary - main brand color */
+    --primary: 142 76% 36%;
+    --primary-foreground: 240 33% 99%;
+    --primary-glow: 142 69% 58%;
+
+    /* Blue secondary for contrast */
+    --secondary: 210 100% 56%;
+    --secondary-foreground: 240 33% 99%;
+
+    /* Muted elements */
+    --muted: 240 20% 95%;
+    --muted-foreground: 240 20% 40%;
+
+    /* Accent - teal */
+    --accent: 180 84% 37%;
+    --accent-foreground: 240 33% 99%;
+
+    /* Status colors - minimal green usage */
+    --success: 160 80% 45%;
+    --success-foreground: 240 33% 99%;
+    --attention: 0 84% 60%;
+    --attention-foreground: 240 33% 99%;
+    --warning: 35 100% 60%;
+    --warning-foreground: 240 38% 15%;
+    --destructive: 0 100% 60%;
+    --destructive-foreground: 240 33% 99%;
+
+    /* Form elements */
+    --border: 240 20% 90%;
+    --input: 240 20% 95%;
+    --ring: 142 76% 36%;
+
+    /* Design tokens */
+    --radius: 1rem;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(142 76% 36%), hsl(180 84% 37%));
+    --gradient-secondary: linear-gradient(135deg, hsl(210 100% 56%), hsl(180 84% 37%));
+    --gradient-glass: linear-gradient(135deg, hsl(240 33% 99% / 0.1), hsl(240 33% 99% / 0.05));
+
+    /* Shadows with neon glow */
+    --shadow-glass: 0 8px 32px hsl(240 38% 15% / 0.1);
+    --shadow-neon: 0 0 20px hsl(142 76% 36% / 0.3);
+    --shadow-accent: 0 4px 20px hsl(180 84% 37% / 0.2);
+
+    /* Animation curves */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    /* Sidebar (unused in mobile but keeping for compatibility) */
+    --sidebar-background: 240 33% 99%;
+    --sidebar-foreground: 240 38% 15%;
+    --sidebar-primary: 142 76% 36%;
+    --sidebar-primary-foreground: 240 33% 99%;
+    --sidebar-accent: 240 20% 95%;
+    --sidebar-accent-foreground: 240 38% 15%;
+    --sidebar-border: 240 20% 90%;
+    --sidebar-ring: 142 76% 36%;
+  }
+
+  .dark {
+    /* Dark backgrounds - cyberpunk aesthetic */
+    --background: 240 15% 8%;
+    --foreground: 240 33% 95%;
+
+    /* Glass morphism cards - dark */
+    --card: 240 15% 12%;
+    --card-foreground: 240 33% 95%;
+    --glass: 240 15% 20% / 0.2;
+    --glass-border: 240 33% 70% / 0.1;
+
+    /* Popover components - dark */
+    --popover: 240 15% 12%;
+    --popover-foreground: 240 33% 95%;
+
+    /* Green primary - enhanced for dark */
+    --primary: 142 69% 58%;
+    --primary-foreground: 240 15% 8%;
+    --primary-glow: 142 69% 70%;
+
+    /* Blue secondary - enhanced for dark */
+    --secondary: 210 100% 70%;
+    --secondary-foreground: 240 15% 8%;
+
+    /* Muted elements - dark */
+    --muted: 240 15% 15%;
+    --muted-foreground: 240 20% 60%;
+
+    /* Accent - teal enhanced */
+    --accent: 180 84% 60%;
+    --accent-foreground: 240 15% 8%;
+
+    /* Status colors - enhanced for dark theme */
+    --success: 160 80% 50%;
+    --success-foreground: 240 15% 8%;
+    --attention: 0 84% 65%;
+    --attention-foreground: 240 15% 8%;
+    --warning: 35 100% 65%;
+    --warning-foreground: 240 15% 8%;
+    --destructive: 0 100% 65%;
+    --destructive-foreground: 240 15% 8%;
+
+    /* Form elements - dark */
+    --border: 240 15% 20%;
+    --input: 240 15% 15%;
+    --ring: 142 69% 58%;
+
+    /* Gradients - enhanced for dark */
+    --gradient-primary: linear-gradient(135deg, hsl(142 69% 58%), hsl(180 84% 60%));
+    --gradient-secondary: linear-gradient(135deg, hsl(210 100% 70%), hsl(180 84% 60%));
+    --gradient-glass: linear-gradient(135deg, hsl(240 15% 20% / 0.3), hsl(240 15% 30% / 0.1));
+
+    /* Enhanced neon shadows for dark theme */
+    --shadow-glass: 0 8px 32px hsl(240 15% 5% / 0.5);
+    --shadow-neon: 0 0 30px hsl(142 69% 58% / 0.4);
+    --shadow-accent: 0 4px 25px hsl(180 84% 60% / 0.3);
+
+    /* Sidebar - dark theme */
+    --sidebar-background: 240 15% 10%;
+    --sidebar-foreground: 240 33% 95%;
+    --sidebar-primary: 142 69% 58%;
+    --sidebar-primary-foreground: 240 15% 8%;
+    --sidebar-accent: 240 15% 15%;
+    --sidebar-accent-foreground: 240 33% 95%;
+    --sidebar-border: 240 15% 20%;
+    --sidebar-ring: 142 69% 58%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  /* Default to dark theme for futuristic aesthetic */
+  html {
+    @apply dark;
+  }
+}
+
+/* Glassmorphism and futuristic utility classes */
+@layer components {
+  .glass-card {
+    background: hsl(var(--glass));
+    backdrop-filter: blur(20px);
+    border: 1px solid hsl(var(--glass-border));
+    box-shadow: var(--shadow-glass);
+  }
+
+  .glass-nav {
+    background: hsl(var(--glass));
+    backdrop-filter: blur(24px);
+    border-top: 1px solid hsl(var(--glass-border));
+    box-shadow: 0 -4px 24px hsl(var(--background) / 0.1);
+  }
+
+  .neon-glow {
+    box-shadow: var(--shadow-neon);
+  }
+
+  .accent-glow {
+    box-shadow: var(--shadow-accent);
+  }
+
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+
+  .gradient-secondary {
+    background: var(--gradient-secondary);
+  }
+
+  .gradient-glass {
+    background: var(--gradient-glass);
+  }
+
+  .transition-smooth {
+    transition: var(--transition-smooth);
+  }
+
+  .transition-bounce {
+    transition: var(--transition-bounce);
+  }
+
+  /* Status chip variants */
+  .status-healthy {
+    background: hsl(var(--success) / 0.1);
+    color: hsl(var(--success));
+    border: 1px solid hsl(var(--success) / 0.2);
+  }
+
+  .status-attention {
+    background: hsl(var(--attention) / 0.1);
+    color: hsl(var(--attention));
+    border: 1px solid hsl(var(--attention) / 0.2);
+  }
+
+  .status-critical {
+    background: hsl(var(--destructive) / 0.1);
+    color: hsl(var(--destructive));
+    border: 1px solid hsl(var(--destructive) / 0.2);
+  }
+}
