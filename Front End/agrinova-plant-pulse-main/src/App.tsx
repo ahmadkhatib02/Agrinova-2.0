@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
 import Welcome from "./pages/Welcome";
 import Plants from "./pages/Plants";
@@ -14,6 +14,24 @@ import NotFound from "./pages/NotFound";
 import MobileNav from "./components/MobileNav";
 
 const queryClient = new QueryClient();
+
+const AppContent = () => {
+  const location = useLocation();
+  const hideNav = location.pathname === "/";
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Routes>
+        <Route path="/" element={<Welcome />} />
+        <Route path="/plants" element={<Plants />} />
+        <Route path="/account" element={<Account />} />
+        <Route path="/plant/:id" element={<PlantDashboard />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      {!hideNav && <MobileNav />}
+    </div>
+  );
+};
 
 const App = () => {
   useEffect(() => {
@@ -40,16 +58,7 @@ const App = () => {
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <div className="min-h-screen bg-background">
-            <Routes>
-              <Route path="/" element={<Welcome />} />
-              <Route path="/plants" element={<Plants />} />
-              <Route path="/account" element={<Account />} />
-              <Route path="/plant/:id" element={<PlantDashboard />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-            <MobileNav />
-          </div>
+          <AppContent />
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>

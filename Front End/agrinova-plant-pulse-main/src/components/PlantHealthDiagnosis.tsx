@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { detectPlantDisease } from "@/lib/plantAPI";
 
 interface DiagnosisResult {
   status: "healthy" | "unhealthy";
@@ -21,15 +22,6 @@ const PlantHealthDiagnosis = ({ plantId, plantName }: PlantHealthDiagnosisProps)
   const [result, setResult] = useState<DiagnosisResult | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const convertToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = (error) => reject(error);
-    });
-  };
 
   const handleImageUpload = async (file: File) => {
     if (!file) return;
@@ -54,32 +46,32 @@ const PlantHealthDiagnosis = ({ plantId, plantName }: PlantHealthDiagnosisProps)
       setIsAnalyzing(true);
       setResult(null);
 
-      // Convert to base64
-      const base64Image = await convertToBase64(file);
+      // Call the backend API
+      const response = await detectPlantDisease(file);
 
-      // Call your backend endpoint here
-      // Replace this with your actual API endpoint
-      const response = await fetch("/api/diagnose-plant", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          plantId,
-          image: base64Image,
-        }),
-      });
+      // Parse the response
+      const prediction = response.prediction || "";
+      const advice = response.advice || "";
 
-      if (!response.ok) {
-        throw new Error("Failed to analyze image");
+      // Extract disease type from prediction if available
+      let diseaseType: string | undefined;
+      if (prediction && prediction.includes("(")) {
+        const match = prediction.match(/(.+?)\s*\(/);
+        if (match) {
+          diseaseType = match[1].trim();
+        }
       }
 
-      const data = await response.json();
-      setResult(data);
+      setResult({
+        status: diseaseType ? "unhealthy" : "healthy",
+        plantName: plantName,
+        diseaseType: diseaseType,
+      });
+
       toast.success("Analysis complete!");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error analyzing image:", error);
-      toast.error("Failed to analyze image. Please try again.");
+      toast.error(error.message || "Failed to analyze image. Please try again.");
     } finally {
       setIsAnalyzing(false);
     }
@@ -122,13 +114,17 @@ const PlantHealthDiagnosis = ({ plantId, plantName }: PlantHealthDiagnosisProps)
           {!previewImage ? (
             <div
               onClick={triggerFileInput}
-              className="border-2 border-dashed border-glass-border rounded-xl p-8 text-center cursor-pointer hover:border-primary transition-smooth glass-card"
+              className="border-2 border-dashed border-glass-border rounded-xl p-12 text-center cursor-pointer hover:border-primary transition-smooth glass-card"
             >
-              <Upload className="h-12 w-12 mx-auto mb-3 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground mb-2">
-                Click to upload or drag and drop
-              </p>
-              <p className="text-xs text-muted-foreground">PNG, JPG up to 5MB</p>
+              <div className="flex flex-col items-center">
+                <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mb-4">
+                  <Upload className="h-8 w-8 text-accent" />
+                </div>
+                <p className="text-sm text-muted-foreground mb-1 font-medium">
+                  Click to upload or drag and drop
+                </p>
+                <p className="text-xs text-muted-foreground">PNG, JPG up to 5MB</p>
+              </div>
             </div>
           ) : (
             <div className="relative rounded-xl overflow-hidden">
