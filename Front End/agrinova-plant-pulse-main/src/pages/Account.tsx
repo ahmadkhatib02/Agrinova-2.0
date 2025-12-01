@@ -5,122 +5,195 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import {getUser, updateUser} from "@/lib/userAPI";
-
-
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { User, Moon, Sun, LogOut, Edit3, Camera, Upload } from "lucide-react";
+import { getUser, updateUser } from "@/lib/userAPI";
+import { User, Moon, Sun, LogOut, Edit3, Save, X } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 const Account = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [userInfo, setUserInfo] = useState({
-    name: "",
+    firstName: "",
+    lastName: "",
     email: "",
-    profilePicture: "", 
   });
-  const [isPhotoDialogOpen, setIsPhotoDialogOpen] = useState(false);
-  const [userId, setUserId]= useState<string | null>(null);
- useEffect(() => {
-  const id = localStorage.getItem("userId");
-  if (!id) {
-    navigate("/");
-    return;
-  }
+  const [originalUserInfo, setOriginalUserInfo] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+  });
+  const [userId, setUserId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    const id = localStorage.getItem("userId");
+    if (!id) {
+      navigate("/");
+      return;
+    }
 
-  setUserId(id);
+    setUserId(id);
 
-  (async () => {
-    try {
-      const res = await getUser(id);
-      if (res.status !== "success") {
-        console.error("Failed to load user", res);
-        return;
+    (async () => {
+      try {
+        const res = await getUser(id);
+        if (res.status !== "success") {
+          console.error("Failed to load user", res);
+          toast({
+            title: "Error",
+            description: "Failed to load user information",
+            variant: "destructive",
+          });
+          return;
+        }
+        const u = res.data;
+
+        const userData = {
+          firstName: u.firstName || "",
+          lastName: u.lastName || "",
+          email: u.email || "",
+        };
+
+        setUserInfo(userData);
+        setOriginalUserInfo(userData);
+
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme) {
+          setIsDarkMode(savedTheme === "dark");
+        } else if (typeof u.isDarkMode === "boolean") {
+          setIsDarkMode(u.isDarkMode);
+        }
+      } catch (err) {
+        console.error("Error loading user:", err);
+        toast({
+          title: "Error",
+          description: "Failed to load user information",
+          variant: "destructive",
+        });
       }
-      const u = res.data;
+    })();
+  }, [navigate, toast]);
 
-      const fullName = [u.firstName, u.lastName].filter(Boolean).join(" ");
 
-      setUserInfo((prev) => ({
-        ...prev,
-        name: fullName,
-        email: u.email,
-      }));
+  const toggleTheme = async (value: boolean) => {
+    setIsDarkMode(value);
 
-      const savedTheme = localStorage.getItem("theme");
-      if (savedTheme) {
-        setIsDarkMode(savedTheme === "dark");
-      } else if (typeof u.isDarkMode === "boolean") {
-        // fallback: backend
-        setIsDarkMode(u.isDarkMode);
+    if (value) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    }
+
+    if (!userId) return;
+
+    try {
+      const res = await updateUser(userId, { isDarkMode: value });
+
+      if (res.status !== "success") {
+        console.error("Failed to save theme preference:", res);
+        toast({
+          title: "Error",
+          description: "Failed to save theme preference",
+          variant: "destructive",
+        });
       }
     } catch (err) {
-      console.error("Error loading user:", err);
+      console.error("Error saving theme preference:", err);
+      toast({
+        title: "Error",
+        description: "Failed to save theme preference",
+        variant: "destructive",
+      });
     }
-  })();
-}, [navigate]);
+  };
 
 
-const toggleTheme = async (value: boolean) => {
-  setIsDarkMode(value);
 
-  if (value) {
-    document.documentElement.classList.add("dark");
-    localStorage.setItem("theme", "dark");
-  } else {
-    document.documentElement.classList.remove("dark");
-    localStorage.setItem("theme", "light");
-  }
+  const handleSave = async () => {
+    if (!userId) return;
 
-  if (!userId) return;
-
-  try {
-    const res = await updateUser(userId, { isDarkMode: value });
-
-    if (res.status !== "success") {
-      console.error("Failed to save theme preference:", res);
+    // Validation
+    if (!userInfo.firstName.trim()) {
+      toast({
+        title: "Validation Error",
+        description: "First name is required",
+        variant: "destructive",
+      });
+      return;
     }
-  } catch (err) {
-    console.error("Error saving theme preference:", err);
-  }
-};
 
+    if (!userInfo.email.trim()) {
+      toast({
+        title: "Validation Error",
+        description: "Email is required",
+        variant: "destructive",
+      });
+      return;
+    }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userInfo.email)) {
+      toast({
+        title: "Validation Error",
+        description: "Please enter a valid email address",
+        variant: "destructive",
+      });
+      return;
+    }
 
-  const handleSave = async() => {
-    if(!userId) return;
-    try{
-      const trimmedName = userInfo.name.trim();
-      const[firstName, ...rest]=trimmedName.split(" ");
-      const lastName = rest.join(" ");
-
+    setLoading(true);
+    try {
       const res = await updateUser(userId, {
-        firstName:firstName||"",
-        lastName,
-        email:userInfo.email,
+        firstName: userInfo.firstName.trim(),
+        lastName: userInfo.lastName.trim(),
+        email: userInfo.email.trim(),
         isDarkMode,
       });
 
-    const u = res.data;
-      const fullName = [u.firstName, u.lastName].filter(Boolean).join(" ");
+      if (res.status !== "success") {
+        throw new Error(res.message || "Failed to update user");
+      }
 
-      setUserInfo((prev) => ({
-        ...prev,
-        name: fullName,
-        email: u.email,
-      }));
+      const u = res.data;
+      const updatedUserInfo = {
+        firstName: u.firstName || "",
+        lastName: u.lastName || "",
+        email: u.email || "",
+      };
 
+      setUserInfo(updatedUserInfo);
+      setOriginalUserInfo(updatedUserInfo);
       setIsEditing(false);
-    } catch (err) {
+
+      toast({
+        title: "Success",
+        description: "Your profile has been updated successfully",
+      });
+    } catch (err: any) {
       console.error("Error updating user:", err);
+      toast({
+        title: "Error",
+        description: err.message || "Failed to update profile. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
+  };
+
+  const handleCancel = () => {
+    setUserInfo(originalUserInfo);
+    setIsEditing(false);
+  };
+
+  const hasChanges = () => {
+    return (
+      userInfo.firstName !== originalUserInfo.firstName ||
+      userInfo.lastName !== originalUserInfo.lastName ||
+      userInfo.email !== originalUserInfo.email
+    );
   };
     const handleLogout = () => {
     localStorage.removeItem("userId");
@@ -142,135 +215,73 @@ const toggleTheme = async (value: boolean) => {
         <Card className="glass-card border-0">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="flex items-center gap-3">
-              <div className="relative">
-                {userInfo.profilePicture ? (
-                  <img
-                    src={userInfo.profilePicture}
-                    alt={userInfo.name}
-                    className="w-10 h-10 rounded-full object-cover border-2 border-primary/20"
-                  />
-                ) : (
-                  <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center">
-                    <User className="h-5 w-5 text-primary-foreground" />
-                  </div>
-                )}
+              <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center">
+                <User className="h-5 w-5 text-primary-foreground" />
               </div>
-              Profile
+              Profile Information
             </CardTitle>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => isEditing ? handleSave() : setIsEditing(true)}
-              className="text-primary hover:bg-primary/10"
-            >
-              <Edit3 className="h-4 w-4 mr-2" />
-              {isEditing ? "Save" : "Edit"}
-            </Button>
+            {!isEditing ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsEditing(true)}
+                className="text-primary hover:bg-primary/10"
+              >
+                <Edit3 className="h-4 w-4 mr-2" />
+                Edit
+              </Button>
+            ) : (
+              <div className="flex gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleCancel}
+                  disabled={loading}
+                  className="text-muted-foreground hover:bg-muted"
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Cancel
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleSave}
+                  disabled={loading || !hasChanges()}
+                  className="text-primary hover:bg-primary/10"
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  {loading ? "Saving..." : "Save"}
+                </Button>
+              </div>
+            )}
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Profile Picture Section */}
-            <div className="flex flex-col items-center space-y-4">
-              <div className="relative">
-                {userInfo.profilePicture ? (
-                  <img
-                    src={userInfo.profilePicture}
-                    alt={userInfo.name}
-                    className="w-24 h-24 rounded-full object-cover border-4 border-primary/20 shadow-lg"
-                  />
-                ) : (
-                  <div className="w-24 h-24 rounded-full gradient-primary flex items-center justify-center shadow-lg">
-                    <User className="h-12 w-12 text-primary-foreground" />
-                  </div>
-                )}
-              </div>
-              
-              <Dialog open={isPhotoDialogOpen} onOpenChange={setIsPhotoDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="glass-card border-glass-border hover:bg-accent/10"
-                  >
-                    <Camera className="h-4 w-4 mr-2" />
-                    {userInfo.profilePicture ? "Change Photo" : "Add Photo"}
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="glass-card border-0 max-w-sm">
-                  <DialogHeader>
-                    <DialogTitle className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                      Update Profile Photo
-                    </DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div className="glass-card border-glass-border border-dashed rounded-xl p-6">
-                      <div className="text-center">
-                        <div className="w-16 h-16 rounded-full gradient-secondary flex items-center justify-center mx-auto mb-4">
-                          <Camera className="h-8 w-8 text-accent-foreground" />
-                        </div>
-                        <p className="text-sm text-muted-foreground mb-4">
-                          Choose how to update your profile picture
-                        </p>
-                        <div className="grid gap-3">
-                          <Button
-                            variant="outline"
-                            className="glass-card border-glass-border hover:bg-accent/10 w-full"
-                            onClick={() => {
-                              // Simulate camera capture
-                              setUserInfo({ 
-                                ...userInfo, 
-                                profilePicture: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400&h=400&fit=crop&crop=face" 
-                              });
-                              setIsPhotoDialogOpen(false);
-                            }}
-                          >
-                            <Camera className="h-4 w-4 mr-2" />
-                            Take Photo
-                          </Button>
-                          <Button
-                            variant="outline"
-                            className="glass-card border-glass-border hover:bg-accent/10 w-full"
-                            onClick={() => {
-                              // Simulate gallery selection
-                              setUserInfo({ 
-                                ...userInfo, 
-                                profilePicture: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face" 
-                              });
-                              setIsPhotoDialogOpen(false);
-                            }}
-                          >
-                            <Upload className="h-4 w-4 mr-2" />
-                            Choose from Gallery
-                          </Button>
-                          {userInfo.profilePicture && (
-                            <Button
-                              variant="outline"
-                              className="text-destructive border-destructive/20 hover:bg-destructive/10 w-full"
-                              onClick={() => {
-                                setUserInfo({ ...userInfo, profilePicture: "" });
-                                setIsPhotoDialogOpen(false);
-                              }}
-                            >
-                              Remove Photo
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </div>
-
-            {/* Name and Email Fields */}
+            {/* User Info Fields */}
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Name</Label>
+                <Label htmlFor="firstName">First Name</Label>
                 <Input
-                  id="name"
-                  value={userInfo.name}
-                  onChange={(e) => setUserInfo({ ...userInfo, name: e.target.value })}
+                  id="firstName"
+                  value={userInfo.firstName}
+                  onChange={(e) =>
+                    setUserInfo({ ...userInfo, firstName: e.target.value })
+                  }
                   disabled={!isEditing}
                   className="glass-card border-glass-border"
+                  placeholder="Enter your first name"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="lastName">Last Name</Label>
+                <Input
+                  id="lastName"
+                  value={userInfo.lastName}
+                  onChange={(e) =>
+                    setUserInfo({ ...userInfo, lastName: e.target.value })
+                  }
+                  disabled={!isEditing}
+                  className="glass-card border-glass-border"
+                  placeholder="Enter your last name"
                 />
               </div>
               <div className="space-y-2">
@@ -279,9 +290,12 @@ const toggleTheme = async (value: boolean) => {
                   id="email"
                   type="email"
                   value={userInfo.email}
-                  onChange={(e) => setUserInfo({ ...userInfo, email: e.target.value })}
+                  onChange={(e) =>
+                    setUserInfo({ ...userInfo, email: e.target.value })
+                  }
                   disabled={!isEditing}
                   className="glass-card border-glass-border"
+                  placeholder="Enter your email"
                 />
               </div>
             </div>

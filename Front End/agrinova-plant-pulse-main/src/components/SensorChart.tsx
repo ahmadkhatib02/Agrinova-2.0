@@ -14,37 +14,49 @@ interface SensorChartProps {
 }
 
 const SensorChart = ({ title, data, idealMin, idealMax, color, unit }: SensorChartProps) => {
-  // Format data for recharts
-  const chartData = data.map((reading) => ({
-    time: new Date(reading.timestamp).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-    }),
-    value: reading.value,
-  }));
+  // Format data for recharts - sample every 12 hours for cleaner display
+  const sampledData = [];
+  for (let i = 0; i < data.length; i += 12) {
+    sampledData.push(data[i]);
+  }
+  
+  const chartData = sampledData.map((reading) => {
+    const date = new Date(reading.timestamp);
+    const month = date.toLocaleDateString('en-US', { month: 'short' });
+    const day = date.getDate();
+    const hour = date.getHours();
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour % 12 || 12;
+    return {
+      time: `${month} ${day}, ${displayHour.toString().padStart(2, '0')} ${ampm}`,
+      value: reading.value,
+    };
+  });
 
   return (
     <Card className="glass-card border-0">
       <CardHeader>
-        <CardTitle className="text-lg">{title}</CardTitle>
+        <CardTitle className="text-lg font-semibold">{title}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData} margin={{ top: 20, right: 20, left: 20, bottom: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <LineChart data={chartData} margin={{ top: 10, right: 20, left: 20, bottom: 30 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted))" opacity={0.3} />
               <XAxis 
                 dataKey="time" 
                 stroke="hsl(var(--muted-foreground))"
-                fontSize={12}
+                fontSize={11}
                 tick={{ fill: "hsl(var(--muted-foreground))" }}
+                angle={-45}
+                textAnchor="end"
+                height={60}
               />
               <YAxis 
                 stroke="hsl(var(--muted-foreground))"
-                fontSize={12}
+                fontSize={11}
                 tick={{ fill: "hsl(var(--muted-foreground))" }}
-                tickFormatter={(value) => `${value}${unit}`}
+                tickFormatter={(value) => unit === 'ppm' ? `${value}${unit}` : unit === '%' ? `${value}${unit}` : `${value}${unit}`}
               />
               
               {/* Ideal range bands */}
@@ -69,7 +81,7 @@ const SensorChart = ({ title, data, idealMin, idealMax, color, unit }: SensorCha
                 type="monotone"
                 dataKey="value"
                 stroke={color}
-                strokeWidth={3}
+                strokeWidth={4}
                 dot={false}
                 activeDot={{ 
                   r: 6, 
