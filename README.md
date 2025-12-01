@@ -577,7 +577,9 @@ This project is licensed under the ISC License.
 
 ## 👥 Authors
 
-- **Agrinova Team** - Initial work
+- **Ahmad Al Khatib**
+-  **Lana Fliti**
+-  **Charbel Kadi**
 
 ## 🙏 Acknowledgments
 
